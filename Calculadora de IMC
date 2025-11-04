@@ -1,0 +1,98 @@
+import customtkinter as ctk
+from tkinter import *
+
+#Função do botão
+def calcular():
+
+    peso = float(dpeso.get().replace(",","."))
+    altura = float(daltura.get().replace(",","."))
+    conta = peso/(altura ** 2)
+    nivel(conta)
+
+def nivel(conta):
+     
+    if conta <= 18.5:
+        IMC = f"{conta:.2f}"
+        imc.configure(text=IMC,text_color="yellow")
+        classe.configure(text="Magreza")
+    elif 18.6 <= conta <= 24.9:
+        IMC = f"{conta:.2f}"
+        imc.configure(text=IMC,text_color="green")
+        classe.configure(text="Normal")
+    elif 25 <= conta <= 29.9:
+        IMC = f"{conta:.2f}"
+        imc.configure(text=IMC,text_color="Orange")
+        classe.configure(text="Sobrepeso")
+    elif 29.9 <= conta <= 39.9:
+        IMC = f"{conta:.2f}"
+        imc.configure(text=IMC,text_color="red")
+        classe.configure(text="Obesidade")
+    else:
+        IMC = f"{conta:.2f}"
+        imc.configure(text=IMC,text_color="Darkred")
+        classe.configure(text="Obesidade Grave")
+
+def limpar():
+    imc.configure(text="")
+    classe.configure(text="")
+    dpeso.delete(0, END)
+    daltura.delete(0, END)
+
+    
+#janela principal
+janela = ctk.CTk()
+janela.title("Calculadora de IMC")
+janela.geometry("250x275")
+janela.resizable(width=False, height= False)
+janela.grid_columnconfigure((0,1), weight=1)
+
+
+#frame
+frame = ctk.CTkFrame(janela, fg_color="transparent")
+frame.grid_columnconfigure((0,1), weight=1)
+frame.grid(row=4, column=0, columnspan=2,)
+
+botao=ctk.CTkFrame(janela, fg_color="transparent")
+botao.grid_columnconfigure((0,1), weight=1)
+botao.grid(row=3, column=0, columnspan=2,pady=10)
+
+campo=ctk.CTkFrame(janela,fg_color="transparent")
+campo.grid_columnconfigure((0,1), weight=1)
+campo.grid(row=2, column=0, columnspan=2)
+
+#Label 
+titulo = ctk.CTkLabel(janela, text="Calculadora")
+titulo.grid(row=0, column=0, pady=20, padx=20, columnspan=2)
+
+#Labens
+tpeso = ctk.CTkLabel(campo, text="Peso(Kg):")
+tpeso.grid(row=0, column=0, padx=20)
+taltura = ctk.CTkLabel(campo, text="Altura(M):")
+taltura.grid(row=1, column=0, padx=20)
+
+#Entrys
+dpeso = ctk.CTkEntry(campo, placeholder_text="Digite aqui",width=120, height=28)
+dpeso.grid(row=0, column=1, padx=5)
+daltura = ctk.CTkEntry(campo, placeholder_text="Digite aqui",width=120, height=28)
+daltura.grid(row=1, column=1,padx=5)
+
+#button
+btn= ctk.CTkButton(botao, text="Calcular", command=calcular,corner_radius=30,fg_color="darkblue",width=100, height=28)
+btn.grid(row=0, column=0,padx=5)
+btn= ctk.CTkButton(botao, text="Limpar", command=limpar,corner_radius=30,fg_color="darkblue",width=100, height=28)
+btn.grid(row=0, column=1,padx=5)
+
+#Label Reusltado
+resultado = ctk.CTkLabel(frame, text="Resultado: ", text_color="white")
+resultado.grid(row=0, column=0)
+
+imc = ctk.CTkLabel(frame,text="")
+imc.grid(row=0, column=1)
+
+classe= ctk.CTkLabel(frame,text="")
+classe.grid(row=1, column=0, pady=20, padx=20, columnspan=2)
+
+
+
+#loop da janela
+janela.mainloop()
