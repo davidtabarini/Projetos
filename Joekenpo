@@ -1,0 +1,28 @@
+import random
+teste = ["pedra", "tesoura", "papel"]
+
+
+
+while True:
+    objeto =["pedra", "tesoura", "papel"] 
+    print("*****Jokenpo*****")
+
+    jogador = input("##escolha o seu objeto (Ou escreva sair para parar o loop)##:  \n")
+    if jogador == "sair":
+       break
+
+    PC = random.choice(objeto)
+
+    if jogador == PC:
+        print("Empate")
+    elif jogador == 'pedra' and PC == 'tesoura':
+       print("***Jogador ganhou***") 
+    elif jogador == 'tesoura' and PC == 'papel':
+       print("***Jogador ganhou***") 
+    elif jogador == 'papel' and PC == 'pedra':
+       print("***Jogador ganhou***") 
+    else:
+       print("PC ganhou")
+
+
+    print(f"\n Jogador escolheu {jogador}, PC escolheu {PC} \n")  
