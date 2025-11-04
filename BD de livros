@@ -1,0 +1,124 @@
+import pandas as pd
+import os
+# colocando o arquivo em uma variavel
+arquivo = "livros.xlsx"
+
+# Caso o arquivo exista ele não ira criar outro, caso não exista ele cria um
+if os.path.exists(arquivo):
+    df = pd.read_excel(arquivo)
+
+else:
+    df = pd.DataFrame(columns=["titulo", "autor", "ano", "gênero"])
+
+# Função para criar novas linhas e salvar elas
+def _salvar(df, titulo, autor, ano, gênero):
+    novo = pd.DataFrame([{
+        'titulo': titulo,
+        'autor': autor,
+        'ano': ano,
+        'gênero': gênero,
+    }])
+    df = pd.concat([df, novo], ignore_index=True)
+    return df 
+
+# Incia o Loop e o menu principal
+
+while True:
+    print("\n***Registro de Livros***")
+    print("[1] Adicionar Livro" )
+    print("[2] Listar" )
+    print("[3] Buscar Livro" )
+    print("[4] Remover Livro" )
+    print("[5] Editar Livro")
+    print("[6] Sair" )
+    opção = input("--Escolha a opção desejada---: ")
+    
+#Inicio da opções, opção 1 (Adicionar uma linha)    
+    if opção == "1":
+        titulo = input("\nTitulo do livro: ")
+        autor = input("Autor do livro: ")
+        ano = input("Ano do livro: ")
+        gênero = input("Gênero do livro: ")
+        df = _salvar(df, titulo, autor, ano, gênero)
+        df.to_excel(arquivo, index=False)
+
+#Opção 2( Lista todos na tabela)
+    elif opção == "2":
+        print("\n",df)
+
+#Procura um livro em meio a tabela, caso tenha print, caso não retorna um aviso de inexistente
+    elif opção == "3":
+        busca = input("\nQual livro deseja ver ?: ")
+        resultado = df[df["titulo"].str.contains(busca, case=False, na=False)]
+        if resultado.empty:
+            print("Livro escolhido inexistente, adicione ou escolha outro livro")
+        else:
+            print(resultado)
+
+#Exclui uma linha
+    elif opção == "4":
+        print(df)
+        livro = input("\nQual livro deseja excluir ?:")
+        volta = df[df["titulo"].str.contains(livro, case=False, na=False)]
+        if volta.empty:
+            print("Livro não encontrado ou já excluido")
+        else:
+            index = volta.index
+            df = df.drop(index)
+            df = df.reset_index(drop=True)
+            df.to_excel(arquivo, index=False)
+            print ( volta, "Removida da lista")
+
+# Editar Livro
+    elif opção == "5":
+        livro = input("\nQual livro deseja Atualizar ?:")
+        volta = df[df["titulo"].str.contains(livro, case=False, na=False)]
+        if volta.empty:
+            print("Livro não encontrado ou já excluido")
+        else:
+            print(volta)
+            ntitulo = input("Qual o novo titulo? (Deixe em branco caso não queira alterar) :")
+            nautor = input("Qual o novo autor? : ")
+            nano = input("Qual o novo ano? : ")
+            ngenero = input("Qual o novo genero? : ")
+
+            if ntitulo == "":
+                pass
+            else:
+                df.loc[volta.index, "titulo"] = ntitulo
+                
+            if nautor == "":
+                pass
+            else:
+                df.loc[volta.index, "autor"] = nautor
+                
+            if nano == "":  
+                pass
+            else:
+                if nano.isdigit():
+                    df.loc[volta.index, "ano"] = int(nano)
+                else:
+                    print("Digite apenas numeros")
+            if ngenero == "":
+                pass
+            else:
+                df.loc[volta.index, "gênero"] = ngenero
+            print("\n Alterações feitas(Em branco sem alterações) ")
+            print("Titulo: ",ntitulo)
+            print("Autor: ",nautor)
+            print("Ano:",nano)
+            print("Gênero: ",ngenero)
+
+            confirma = input("Deseja atualizar o Livro ? (s/n)")
+            if confirma in [ "n","não","nao"]:
+                print("Cancelado")
+                continue
+            else:
+                df.to_excel(arquivo, index=False)
+                print("Livro atualizado")
+                 
+    elif opção == "6":
+        break
+    else:
+        print("Opção invalida, tente novamente")
+
