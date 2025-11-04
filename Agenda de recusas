@@ -1,0 +1,144 @@
+import os  # Importa a biblioteca 'os' para checar se o arquivo existe
+
+RECUSAS = "Recusas.txt"  # Nome do arquivo TXT que armazenará os registros (cada linha = "nome,CPF,motivo")
+
+# ----------------------------
+# Funções utilitárias (apoio) 
+# ----------------------------
+
+def _normaliza_texto(txt):  # Função interna para remover espaços extras
+    return txt.strip()  # Retorna o texto sem espaços no início/fim
+
+def _parse_linha(linha):  # Converte uma linha "nome,cpf,motivo" em (nome,CPF,motivo)
+    linha = linha.strip()  # Remove quebras de linha/espacinhos
+    if not linha:  # Se a linha estiver vazia
+        return None  # Não há registro válido
+    if "," not in linha:  # Se não houver vírgula, o formato está incorreto
+        return None  # Ignora linhas inválidas
+    nome, cpf, motivo  = linha.split(",", 3)  # Divide em duas partes no primeiro comma
+    return _normaliza_texto(nome), _normaliza_texto(cpf), _normaliza_texto(motivo)  # Retorna os campos limpos
+
+def _carrega_registros():  # Lê todos os registros do arquivo e devolve uma lista de tuplas (nome, telefone)
+    if not os.path.exists(RECUSAS):  # Se o arquivo ainda não existe
+        return []  # Retorna lista vazia
+    with open(RECUSAS, "r", encoding="utf-8") as f:  # Abre o arquivo para leitura
+        linhas = f.readlines()  # Lê todas as linhas
+    registros = []  # Lista que armazenará os registros válidos
+    for linha in linhas:  # Percorre cada linha do arquivo
+        parsed = _parse_linha(linha)  # Tenta interpretar a linha como registro
+        if parsed:  # Se conseguiu interpretar
+            registros.append(parsed)  # Adiciona à lista de registros
+    return registros  # Devolve a lista de registros
+
+def _salva_registros(registros):  # Sobrescreve o arquivo com a lista de registro recebida
+    with open(RECUSAS, "w", encoding="utf-8") as f:  # Abre o arquivo para escrita (apaga conteúdo anterior)
+        for nome, cpf, motivo in registros:  # Para cada registro na lista
+            f.write(f"{nome},{cpf},{motivo}\n")  # Escreve no formato "nome,CPF,motivo" + quebra de linha
+
+# ----------------------------
+# CRUD: Create, Read, Update, Delete
+# --------------------registros
+
+def criar_registro(nome, cpf, motivo):  # Cria (adiciona) um novo registro
+    nome = _normaliza_texto(nome)  # Limpa o nome
+    cpf = _normaliza_texto(cpf)  # Limpa o cfp
+    motivo = _normaliza_texto(motivo) # Limpa o motivo
+    if not nome or not cpf or not motivo:  # Valida campos obrigatórios
+        print("Nome,CPF ou motivo não podem ser vazios.")  # Mensagem de erro simples
+        return  # Interrompe a função
+
+    registros = _carrega_registros()  # Carrega registros existentes
+    # Verifica duplicidade simples por nome (didático; em produção poderia checar telefone também)
+    if any(c[0].lower() == nome.lower() for c in registros):  # Se já existe um registro com o mesmo nome (ignora maiúsculas/minúsculas)
+        print(f"Já existe um registro com o nome '{nome}'. Utilize atualizar_registro.")  # Orienta o usuário
+        return  # Não duplica
+
+    # Acrescenta o novo registro e salva
+    registros.append((nome, cpf, motivo))  # Adiciona tupla (nome, telefone) à lista
+    _salva_registros(registros)  # Persiste no arquivo
+    print(f"Negação '{nome}' adicionado com sucesso!")  # Confirmação
+
+def listar_registros():  # Lê (exibe) todos os registros
+    registros = _carrega_registros()  # Carrega
+    if not registros:  # Se não há registros
+        print("Nenhum dado.")  # Mensagem amigável
+        return  # Sai da função
+    for i, (nome, cpf, motivo) in enumerate(registros, start=1):  # Enumera os registros a partir de 1
+        print(f"{i}. {nome} - {cpf} - {motivo}")  # Exibe no formato "1. Nome - Telefone"
+
+def atualizar_registro(nome_antigo, novo_nome, novo_cpf, novo_motivo):  # Atualiza um registro existente
+    nome_antigo = _normaliza_texto(nome_antigo)  # Limpa nome antigo
+    novo_nome = _normaliza_texto(novo_nome)  # Limpa novo nome
+    novo_motivo = _normaliza_texto(novo_motivo)  # Limpa novo motivo
+    novo_cpf = _normaliza_texto(novo_cpf) # Limpa novo cpf
+    if not novo_nome or not novo_motivo or not novo_cpf:  # Valida campos
+        print("Novo motivo, cpf e nome não podem ser vazios.")  # Mensagem
+        return  # Sai
+
+    registros = _carrega_registros()  # Carrega registros
+    atualizado = False  # Flag para saber se achou/atualizou
+
+    for idx, (nome, cpf, motivo) in enumerate(registros):  # Percorre a lista com índice
+        if nome.lower() == nome_antigo.lower():  # Compara ignorando maiúsculas/minúsculas
+            registros[idx] = (novo_nome, novo_cpf, novo_motivo)  # Substitui pelo novo (nome, cpf, motivo)
+            atualizado = True  # Marca que atualizou
+            break  # Para após a primeira ocorrência (didático)
+
+    if atualizado:  # Se atualizou
+        _salva_registros(registros)  # Persiste as mudanças 
+        print(f"registro '{nome_antigo}' atualizado para '{novo_nome}'.")  # Confirmação
+    else:  # Caso não encontre
+        print(f"registro '{nome_antigo}' não encontrado.")  # Informa
+
+def deletar_registro(nome):  # Exclui um registro pelo nome 
+    nome = _normaliza_texto(nome)  # Limpa nome
+    registros = _carrega_registros()  # Carrega registros
+    tamanho_antes = len(registros)  # Guarda tamanho original
+    # Mantém apenas os resgitros cujo nome NÃO é o informado (ignora maiúsculas/minúsculas)
+    registros = [(n, c, m) for (n, c, m) in registros if n.lower() != nome.lower()]  # Filtra a lista
+    if len(registros) < tamanho_antes:  # Se a lista diminuiu, alguém foi removido
+        _salva_registros(registros)  # Persiste
+        print(f"'{nome}' removido com sucesso!")  # Confirma
+    else:  # Caso contrário
+        print(f"'{nome}' não encontrado.")  # Informa
+
+# ----------------------------
+# Menu de interação (console)
+# ----------------------------
+
+def menu():  # Função principal do menu interativo
+    while True:  # Loop até o usuário escolher sair
+        print("\n--- Registro de negação ---")  # Título do menu
+        print("1. Criar registro")  # Opção 1
+        print("2. Listar registro")  # Opção 2
+        print("3. Atualizar registro")  # Opção 3
+        print("4. Deletar registro")  # Opção 4
+        print("5. Sair")  # Opção 5
+
+        opcao = input("Escolha: ").strip()  # Lê a opção do usuário e remove espaços
+
+        if opcao == "1":  # Se escolher Criar
+            nome = input("Nome: ")  # Solicita nome
+            cpf = input("CPF: ")  # Solicita telefone
+            motivo = input("motivo: ")
+            criar_registro(nome, cpf, motivo)  # Chama a função de criação
+        elif opcao == "2":  # Se escolher Listar
+            listar_registros()  # Lista todos
+        elif opcao == "3":  # Se escolher Atualizar
+            antigo = input("Nome da pessoa a atualizar: ")  # Pede o nome atual
+            novo = input("Novo nome: ")  # Pede o novo nome
+            ncpf = input("Novo cpf: ")  # Pede o novo telefone
+            nmotivo = input("Novo motivo: ")
+            atualizar_registro(antigo, novo, ncpf,nmotivo)  # Atualiza
+        elif opcao == "4":  # Se escolher Deletar
+            nome = input("Nome do registro a deletar: ")  # Pede o nome a excluir
+            deletar_registro(nome)  # Deleta
+        elif opcao == "5":  # Se escolher Sair
+            print("Saindo...")  # Mensagem de saída
+            break  # Interrompe o loop e encerra o programa
+        else:  # Qualquer outra entrada
+            print("Opção inválida! Tente novamente.")  # Alerta de opção inválida
+
+# Chama o menu apenas se o arquivo for executado diretamente (boa prática)
+if __name__ == "__main__":  # Bloco de proteção do script
+    menu()  # Inicia o menu interativo
